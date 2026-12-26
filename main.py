@@ -22,11 +22,15 @@ def problems(sentence):
     """What would break the brief: length, a second sentence, or the wrong order."""
     if not 1 <= len(sentence) <= LIMIT:
         yield f"{len(sentence)} characters, the limit is {LIMIT}"
-    if not sentence.isprintable() or len(re.findall(r"[.!?]", sentence)) != 1:
-        yield "it has to be exactly one sentence on one line"
-    order = [sentence.find(part) for part in ("hot", "every morning", "yesterday", "microwave")]
+    if not sentence.isprintable() or sentence != " ".join(sentence.split()):
+        yield "it has to sit on one line without stray spaces"
+    if re.findall(r"[.!?;]", sentence) != ["."] or not sentence.endswith("."):
+        yield "it has to be exactly one sentence, closed by its only full stop"
+    if not sentence.endswith("to make room."):
+        yield "it has to stop while there is still a mug to put in"
+    order = [sentence.find(part) for part in ("hot", "every morning", "yesterday's full mug", "microwave")]
     if -1 in order or order != sorted(order):
-        yield "today's promise has to come before yesterday's mug"
+        yield "today's promise has to come before yesterday's full mug"
     if re.search(r"\b(lie|lying|because)\b", sentence):
         yield "the mug should say it, not an explanation"
 
