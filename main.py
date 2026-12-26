@@ -1,8 +1,8 @@
-"""One sentence: the small lie told over a cup of coffee every morning.
+"""One sentence: the small lie told over a basket of clean laundry every morning.
 
-The promise comes first, in the words it is made in. What disproves it is an object:
-yesterday's mug, still full, still in the microwave. The sentence never says "lie",
-so the checks make sure both mugs are there and that the full one comes second.
+The basket is stepped over, the promise is made, and then the speaker goes back to the
+basket, which is what the promise was worth. The sentence never says so itself: the
+checks below keep those three steps in order and keep any comment out of the line.
 """
 
 import os
@@ -12,27 +12,29 @@ from pathlib import Path
 
 LIMIT = 240
 
-PROMISE = "This one I'll drink while it's hot"
-HABIT = "I tell myself every morning"
-EVIDENCE = "taking yesterday's full mug out of the microwave to make room"
-SENTENCE = f"{PROMISE}, {HABIT}, {EVIDENCE}."
+BASKET = "Every morning I step over the basket of clean laundry in the hall"
+PROMISE = "and tell myself I'll fold it tonight"
+RETURN = "then go back and dig today's socks out of it"
+SENTENCE = f"{BASKET} {PROMISE}, {RETURN}."
 
 
 def problems(sentence):
-    """What would break the brief: length, a second sentence, or the wrong order."""
+    """What would break the brief, or give the ending away."""
     if not 1 <= len(sentence) <= LIMIT:
         yield f"{len(sentence)} characters, the limit is {LIMIT}"
     if not sentence.isprintable() or sentence != " ".join(sentence.split()):
         yield "it has to sit on one line without stray spaces"
     if re.findall(r"[.!?;]", sentence) != ["."] or not sentence.endswith("."):
         yield "it has to be exactly one sentence, closed by its only full stop"
-    if not sentence.endswith("to make room."):
-        yield "it has to stop while there is still a mug to put in"
-    order = [sentence.find(part) for part in ("hot", "every morning", "yesterday's full mug", "microwave")]
-    if -1 in order or order != sorted(order):
-        yield "today's promise has to come before yesterday's full mug"
-    if re.search(r"\b(lie|lying|because)\b", sentence):
-        yield "the mug should say it, not an explanation"
+    if not sentence.startswith("Every morning "):
+        yield "once is an accident, the habit makes it a lie: it opens on every morning"
+    steps = [sentence.find(part) for part in ("step over", "clean laundry", "fold it tonight", "go back", "socks")]
+    if -1 in steps or steps != sorted(steps):
+        yield "step over it, promise, come back for socks: in that order"
+    if not sentence.endswith("socks out of it."):
+        yield "it has to stop at the socks"
+    if re.search(r"\b(lie|lying|because)\b|[\u2013\u2014]", sentence):
+        yield "a voice in a hallway: no dash, and nobody calls it a lie or explains it"
 
 
 def main():
